@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="evening">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#1C2229" />
+    <meta
+      name="description"
+      content="Calm Station — a quiet, sensory-safe space to listen, watch, learn, and settle."
+    />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Calm Station</title>
+    <script>
+      (function () {
+        try {
+          var raw = window.localStorage.getItem('calm-station-settings-v1');
+          var theme = 'evening';
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.theme === 'day') {
+              theme = 'day';
+            }
+          }
+          document.documentElement.dataset.theme = theme;
+          var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+          if (schemeMeta) {
+            schemeMeta.setAttribute(
+              'content',
+              theme === 'day' ? 'light dark' : 'dark light'
+            );
+          }
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute(
+              'content',
+              theme === 'day' ? '#F4F1EA' : '#1C2229'
+            );
+          }
+        } catch (_err) {
+          document.documentElement.dataset.theme = 'evening';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

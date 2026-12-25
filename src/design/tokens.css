@@ -1,0 +1,80 @@
+/* Calm Station — Sensory-Safe Design Tokens
+ * Evening Calm is the default theme; Day Calm is selectable via [data-theme="day"].
+ */
+
+:root,
+[data-theme='evening'] {
+  color-scheme: dark;
+
+  /* Core Evening Calm Surfaces */
+  --bg-app: #1C2229;
+  --bg-card: #262F38;
+  --bg-elevated: #2F3A45;
+  --text-primary: #EAE6DF;
+  --text-muted: #9EA8B3;
+  --border-hairline: #394552;
+  --lip-card: #1A2128;
+
+  /* Soft surface tints for gentle highlights (never harsh) */
+  --surface-audio: rgba(108, 142, 173, 0.16);
+  --surface-video: rgba(201, 172, 122, 0.16);
+  --surface-buddy: rgba(141, 134, 168, 0.18);
+  --surface-play: rgba(196, 138, 110, 0.16);
+  --surface-calm: rgba(120, 155, 132, 0.18);
+  --surface-hint: rgba(191, 162, 112, 0.18);
+
+  /* Desaturated Lane & Semantic Accents + Tactile Bottom Lips */
+  --accent-audio: #6C8EAD;
+  --lip-audio: #53718D;
+
+  --accent-video: #C9AC7A;
+  --lip-video: #A78B5B;
+
+  --accent-buddy: #8D86A8;
+  --lip-buddy: #716B8A;
+
+  --accent-play: #C48A6E;
+  --lip-play: #A36D53;
+
+  --accent-calm: #789B84;
+  --lip-calm: #5E7D69;
+
+  --accent-hint: #BFA270;
+  --lip-hint: #9F8354;
+
+  /* High-legibility matte ink on solid accent pills */
+  --text-on-accent: #1C2229;
+
+  /* Typography */
+  --font-sans: 'Lexend', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-display: 'Nunito', 'Lexend', ui-rounded, system-ui, sans-serif;
+
+  /* Geometry & Touch Minimums */
+  --radius-card: 1.5rem;
+  --radius-control: 1.25rem;
+  --radius-pill: 9999px;
+  --touch-min-phone: 4.5rem; /* 72px */
+  --touch-min-tablet: 6rem; /* 96px */
+}
+
+[data-theme='day'] {
+  color-scheme: light;
+
+  /* Core Day Calm Surfaces */
+  --bg-app: #F4F1EA;
+  --bg-card: #E9E4D9;
+  --bg-elevated: #FAF8F4;
+  --text-primary: #2B303A;
+  --text-muted: #666F7A;
+  --border-hairline: #D8D1C4;
+  --lip-card: #CEC5B4;
+
+  /* Soft surface tints on warm paper */
+  --surface-audio: rgba(108, 142, 173, 0.18);
+  --surface-video: rgba(201, 172, 122, 0.22);
+  --surface-buddy: rgba(141, 134, 168, 0.18);
+  --surface-play: rgba(196, 138, 110, 0.18);
+  --surface-calm: rgba(120, 155, 132, 0.20);
+  --surface-hint: rgba(191, 162, 112, 0.22);
+}

@@ -1,0 +1,169 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-app: var(--bg-app);
+  --color-card: var(--bg-card);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-hairline: var(--border-hairline);
+  --color-lip-card: var(--lip-card);
+
+  --color-accent-audio: var(--accent-audio);
+  --color-lip-audio: var(--lip-audio);
+  --color-accent-video: var(--accent-video);
+  --color-lip-video: var(--lip-video);
+  --color-accent-buddy: var(--accent-buddy);
+  --color-lip-buddy: var(--lip-buddy);
+  --color-accent-play: var(--accent-play);
+  --color-lip-play: var(--lip-play);
+  --color-accent-calm: var(--accent-calm);
+  --color-lip-calm: var(--lip-calm);
+  --color-accent-hint: var(--accent-hint);
+  --color-lip-hint: var(--lip-hint);
+  --color-on-accent: var(--text-on-accent);
+
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  button,
+  [role='button'],
+  input,
+  select {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent-audio);
+    outline-offset: 3px;
+  }
+}
+
+/* Native <dialog> scroll containment & calm backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-bottom: 4px solid var(--lip-card);
+  border-radius: var(--radius-card);
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(20, 25, 31, 0.68);
+}
+
+/* Numeric stability for counters, ten-frames, and timers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Opt-in sensory-safe motion (completely static when reduced motion is preferred) */
+@media (prefers-reduced-motion: no-preference) {
+  .calm-transition {
+    transition-property: transform, opacity, background-color, border-color;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+  }
+
+  .calm-press {
+    transition: transform 140ms ease-out, border-bottom-width 140ms ease-out,
+      opacity 200ms ease-out, background-color 200ms ease-out;
+  }
+
+  .calm-press:active:not(:disabled) {
+    transform: translateY(2px) scale(0.97);
+  }
+
+  @keyframes calmBreatheOpacity {
+    0%,
+    100% {
+      opacity: 0.52;
+    }
+    50% {
+      opacity: 0.94;
+    }
+  }
+
+  .calm-breathe {
+    animation: calmBreatheOpacity 4s ease-in-out infinite;
+  }
+
+  @keyframes calmGentleReveal {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .calm-fade-in {
+    animation: calmGentleReveal 220ms ease-out both;
+  }
+}
+
+/* Headphones-mode gentle dimming overlay helper */
+[data-headphones='on'] {
+  --bg-card-contrast: 0.96;
+}
+
+/* Print utilities for Parent Zone's One-Page Playbook */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.55in;
+  }
+
+  html,
+  body,
+  [data-theme='evening'],
+  [data-theme='day'] {
+    background-color: #FAF8F4 !important;
+    color: #2B303A !important;
+    font-size: 11pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-card {
+    background-color: #F4F1EA !important;
+    border: 1px solid #CEC5B4 !important;
+    border-radius: 12px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

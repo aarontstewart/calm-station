@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Calm Station icon">
+  <rect width="512" height="512" rx="112" fill="#1C2229" />
+  <rect x="36" y="36" width="440" height="440" rx="88" fill="#262F38" stroke="#394552" stroke-width="8" />
+  <!-- Calm crescent moon -->
+  <path
+    d="M326 124a64 64 0 1 0 54 98 52 52 0 1 1-54-98Z"
+    fill="#C9AC7A"
+  />
+  <!-- Quiet stars -->
+  <circle cx="152" cy="148" r="10" fill="#EAE6DF" opacity="0.8" />
+  <circle cx="204" cy="118" r="6" fill="#9EA8B3" opacity="0.75" />
+  <circle cx="128" cy="204" r="6" fill="#9EA8B3" opacity="0.65" />
+  <!-- Soft layered calm hills / waves -->
+  <path
+    d="M40 342 C136 286, 232 290, 324 334 C384 362, 434 358, 472 332 L472 404 C472 442, 442 472, 404 472 L108 472 C70 472, 40 442, 40 404 Z"
+    fill="#6C8EAD"
+    opacity="0.78"
+  />
+  <path
+    d="M40 388 C142 338, 256 350, 358 394 C412 418, 448 412, 472 396 L472 404 C472 442, 442 472, 404 472 L108 472 C70 472, 40 442, 40 404 Z"
+    fill="#789B84"
+  />
+  <!-- Gentle lantern glow center -->
+  <rect x="218" y="218" width="76" height="92" rx="28" fill="#2F3A45" stroke="#8D86A8" stroke-width="10" />
+  <circle cx="256" cy="264" r="20" fill="#C9AC7A" />
+</svg>
