@@ -14,11 +14,22 @@ import { CalmButton, CalmCard, SoftToggle } from '../../components/ui';
 import { deleteAudioBlob, saveAudioBlob } from '../../lib/audioStore';
 import { playTap, setVolumeCeiling } from '../../lib/calmAudio';
 import { extractYouTubeVideoId, toSafeYouTubeEmbedUrl } from '../../lib/storage';
-import { setVoiceRate, speak } from '../../lib/voice';
+import {
+  NEURAL_VOICE_OPTIONS,
+  getVoiceEngineStatus,
+  listRankedBrowserVoices,
+  setNeuralVoice,
+  setPreferredBrowserVoice,
+  setVoiceRate,
+  speak,
+  subscribeVoiceStatus,
+} from '../../lib/voice';
+import type { RankedBrowserVoice, VoiceEngineStatus } from '../../lib/voice';
 import type {
   CuratedVideo,
   KidLaneId,
   LocalAudioTrackMeta,
+  NeuralVoiceName,
   ParentSettings,
   ResetLogEntry,
   ResetTool,
@@ -123,6 +134,12 @@ export function ParentZone({
 
   // Sensory & Home state
   const [laneNotice, setLaneNotice] = useState<string | null>(null);
+  const [voiceStatus, setVoiceStatus] = useState<VoiceEngineStatus>(() =>
+    getVoiceEngineStatus()
+  );
+  const [browserVoices, setBrowserVoices] = useState<RankedBrowserVoice[]>(() =>
+    listRankedBrowserVoices()
+  );
 
   // Topics manager state
   const [newTopicLabel, setNewTopicLabel] = useState('');
@@ -195,6 +212,15 @@ export function ParentZone({
     setChildNameDraft(settings.childName ?? '');
   }, [settings.childName]);
 
+  useEffect(() => {
+    setVoiceStatus(getVoiceEngineStatus());
+    setBrowserVoices(listRankedBrowserVoices());
+    return subscribeVoiceStatus((next) => {
+      setVoiceStatus(next);
+      setBrowserVoices(listRankedBrowserVoices());
+    });
+  }, []);
+
   const logSummary = useMemo(() => summarizeResetLogs(resetLogs), [resetLogs]);
   const recentLogs = useMemo(() => resetLogs.slice(0, 8), [resetLogs]);
 
@@ -227,9 +253,23 @@ export function ParentZone({
     onUpdateSettings({ ...settings, voiceRate: nextRate });
   };
 
+  const handleNeuralVoiceChange = (voice: NeuralVoiceName) => {
+    playTap();
+    setNeuralVoice(voice);
+    onUpdateSettings({ ...settings, neuralVoice: voice });
+  };
+
+  const handleBrowserVoiceChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const nextVoiceName = event.target.value;
+    setPreferredBrowserVoice(nextVoiceName);
+    onUpdateSettings({ ...settings, preferredBrowserVoice: nextVoiceName });
+  };
+
   const handleTestVoice = () => {
     setVoiceRate(settings.voiceRate);
-    speak('Calm Station voice check.');
+    setNeuralVoice(settings.neuralVoice ?? 'Sulafat');
+    setPreferredBrowserVoice(settings.preferredBrowserVoice ?? '');
+    speak('Take a slow breath. Everything is calm and quiet right here.');
   };
 
   const handleToggleLane = (laneId: KidLaneId, nextValue: boolean) => {
@@ -855,7 +895,7 @@ export function ParentZone({
                   />
                   <div className="tabular-nums mt-1.5 flex justify-between text-xs text-muted">
                     <span>0.75× slower</span>
-                    <span>0.88× default</span>
+                    <span>0.92× default</span>
                     <span>1.05×</span>
                   </div>
                 </div>
@@ -872,6 +912,105 @@ export function ParentZone({
                 </div>
               </CalmCard>
             </div>
+
+            {/* Soothing Voice Selector (Lifelike Neural AI + Device Fallback) */}
+            <CalmCard padding="lg" tactile>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-ink">
+                    Soothing Voice
+                  </h2>
+                  <p className="mt-1 text-sm text-muted">
+                    {voiceStatus.neuralAvailable
+                      ? 'Lifelike Gemini neural speech is active with offline clip caching.'
+                      : 'Using your device’s warmest natural voice. Add GEMINI_API_KEY in Vercel settings to unlock studio-lifelike neural speech.'}
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                    voiceStatus.neuralAvailable
+                      ? 'border-accent-calm bg-elevated text-ink'
+                      : 'border-hairline bg-elevated text-muted'
+                  }`}
+                >
+                  {voiceStatus.neuralAvailable
+                    ? 'Lifelike AI Voice Active'
+                    : 'Natural Device Voice'}
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-5">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                    Lifelike AI Voice Persona (Gemini 3.8 TTS)
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {NEURAL_VOICE_OPTIONS.map((option) => {
+                      const active =
+                        (settings.neuralVoice ?? 'Sulafat') === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => handleNeuralVoiceChange(option.id)}
+                          className={`calm-transition calm-press flex flex-col items-start rounded-2xl border p-3 text-left ${
+                            active
+                              ? 'border-accent-buddy border-b-4 border-b-lip-buddy bg-elevated'
+                              : 'border-hairline border-b-4 border-b-lip-card bg-card hover:bg-elevated'
+                          }`}
+                        >
+                          <span className="font-display text-sm font-bold text-ink">
+                            {option.label}
+                          </span>
+                          <span className="mt-0.5 text-xs text-muted">
+                            {option.tone}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="device-voice-select"
+                    className="block text-xs font-semibold uppercase tracking-wide text-muted"
+                  >
+                    Offline / Device Fallback Voice
+                  </label>
+                  <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <select
+                      id="device-voice-select"
+                      value={settings.preferredBrowserVoice ?? ''}
+                      onChange={handleBrowserVoiceChange}
+                      className="min-h-[48px] flex-1 rounded-2xl border border-hairline bg-elevated px-4 py-2.5 text-sm text-ink focus:border-accent-buddy focus:outline-none"
+                    >
+                      <option value="">
+                        Auto (Warmest natural voice
+                        {voiceStatus.activeBrowserVoiceName
+                          ? `: ${voiceStatus.activeBrowserVoiceName}`
+                          : ''}
+                        )
+                      </option>
+                      {browserVoices.map((entry) => (
+                        <option key={`${entry.name}-${entry.lang}`} value={entry.name}>
+                          {entry.name} ({entry.lang}) · {entry.badge}
+                        </option>
+                      ))}
+                    </select>
+                    <CalmButton
+                      variant="surface"
+                      size="sm"
+                      accent="buddy"
+                      icon={<VolumeIcon size={18} />}
+                      label="Preview"
+                      onClick={handleTestVoice}
+                    />
+                  </div>
+                </div>
+              </div>
+            </CalmCard>
 
             {/* Home Tile Visibility Toggles */}
             <CalmCard padding="lg" tactile>

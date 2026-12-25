@@ -1,6 +1,7 @@
 import type {
   CuratedVideo,
   LocalAudioTrackMeta,
+  NeuralVoiceName,
   ParentSettings,
   ResetLogEntry,
   ResetTool,
@@ -10,6 +11,7 @@ import type {
   TopicPack,
 } from '../types/app';
 import { clearAllAudioBlobs } from './audioStore';
+import { clearTtsCache } from './ttsCache';
 
 export const SETTINGS_STORAGE_KEY = 'calm-station-settings-v1';
 export const LOGS_STORAGE_KEY = 'calm-station-reset-logs-v1';
@@ -74,7 +76,9 @@ export const DEFAULT_SETTINGS: ParentSettings = {
   theme: 'evening',
   pin: '1234',
   volumeCeiling: 0.75,
-  voiceRate: 0.88,
+  voiceRate: 0.92,
+  neuralVoice: 'Sulafat',
+  preferredBrowserVoice: '',
   visibleLanes: {
     listen: true,
     watch: true,
@@ -261,6 +265,20 @@ export function loadSettings(): ParentSettings {
           : true,
     };
 
+    const validNeuralVoices = new Set<NeuralVoiceName>([
+      'Sulafat',
+      'Vindemiatrix',
+      'Achernar',
+      'Callirrhoe',
+      'Algieba',
+      'Enceladus',
+    ]);
+    const neuralVoice: NeuralVoiceName =
+      typeof parsed.neuralVoice === 'string' &&
+      validNeuralVoices.has(parsed.neuralVoice as NeuralVoiceName)
+        ? (parsed.neuralVoice as NeuralVoiceName)
+        : 'Sulafat';
+
     return {
       theme: isValidTheme(parsed.theme) ? parsed.theme : DEFAULT_SETTINGS.theme,
       pin: sanitizePin(parsed.pin),
@@ -274,6 +292,11 @@ export function loadSettings(): ParentSettings {
         Number.isFinite(parsed.voiceRate)
           ? clamp(parsed.voiceRate, 0.75, 1.05)
           : DEFAULT_SETTINGS.voiceRate,
+      neuralVoice,
+      preferredBrowserVoice:
+        typeof parsed.preferredBrowserVoice === 'string'
+          ? parsed.preferredBrowserVoice.trim()
+          : '',
       visibleLanes,
       topics: sanitizeTopics(parsed.topics),
       curatedVideos: sanitizeVideos(parsed.curatedVideos),
@@ -406,6 +429,7 @@ export async function clearAllLocalData(): Promise<void> {
     }
   }
   await clearAllAudioBlobs();
+  await clearTtsCache();
   applyThemeToDocument(DEFAULT_SETTINGS.theme);
 }
 

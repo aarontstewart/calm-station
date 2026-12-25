@@ -75,6 +75,14 @@ export interface ResetLogEntry {
   note?: string;
 }
 
+export type NeuralVoiceName =
+  | 'Sulafat'
+  | 'Vindemiatrix'
+  | 'Achernar'
+  | 'Callirrhoe'
+  | 'Algieba'
+  | 'Enceladus';
+
 export type VisibleLanesMap = Record<KidLaneId, boolean>;
 
 export interface ParentSettings {
@@ -82,6 +90,8 @@ export interface ParentSettings {
   pin: string;
   volumeCeiling: number;
   voiceRate: number;
+  neuralVoice?: NeuralVoiceName;
+  preferredBrowserVoice?: string;
   visibleLanes: VisibleLanesMap;
   topics: TopicPack[];
   curatedVideos: CuratedVideo[];

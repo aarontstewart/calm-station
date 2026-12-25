@@ -21,7 +21,13 @@ import {
   loadSettings,
   saveSettings,
 } from './lib/storage';
-import { setTooLoudPace, setVoiceRate, stopSpeaking } from './lib/voice';
+import {
+  setNeuralVoice,
+  setPreferredBrowserVoice,
+  setTooLoudPace,
+  setVoiceRate,
+  stopSpeaking,
+} from './lib/voice';
 import type {
   FeelingId,
   KidLaneId,
@@ -59,12 +65,20 @@ export default function App() {
     () => getAudioState().activeSoundscape
   );
 
-  // Sync theme, master volume ceiling, and base voice speed with settings
+  // Sync theme, master volume ceiling, and calm voice preferences with settings
   useEffect(() => {
     applyThemeToDocument(settings.theme);
     setVolumeCeiling(settings.volumeCeiling);
     setVoiceRate(settings.voiceRate);
-  }, [settings.theme, settings.volumeCeiling, settings.voiceRate]);
+    setNeuralVoice(settings.neuralVoice ?? 'Sulafat');
+    setPreferredBrowserVoice(settings.preferredBrowserVoice ?? '');
+  }, [
+    settings.theme,
+    settings.volumeCeiling,
+    settings.voiceRate,
+    settings.neuralVoice,
+    settings.preferredBrowserVoice,
+  ]);
 
   // Sync slower voice pace when "Too Loud" feeling is active
   useEffect(() => {
